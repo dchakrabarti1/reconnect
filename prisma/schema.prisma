@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum RelationshipType {
+  FAMILY
+  FRIEND
+  COLLEAGUE
+  MENTOR
+  ACQUAINTANCE
+  OTHER
+}
+
+model Contact {
+  id                   String            @id @default(cuid())
+  name                 String
+  relationship         RelationshipType
+  notes                String
+  styleSamples         String?
+  lastContactDate      DateTime
+  checkInFrequencyDays Int               @default(90)
+  upcomingDate         DateTime?
+  upcomingLabel        String?
+  interactions         Interaction[]
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  @@index([lastContactDate])
+}
+
+model Interaction {
+  id        String   @id @default(cuid())
+  contactId String
+  contact   Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  date      DateTime
+  summary   String
+  createdAt DateTime @default(now())
+}

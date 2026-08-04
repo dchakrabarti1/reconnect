@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      # Persist SQLite on the host via the data volume
+      DATABASE_URL: "file:/app/data/reconnect.db"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
